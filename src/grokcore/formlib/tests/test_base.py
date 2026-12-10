@@ -1,7 +1,6 @@
 import doctest
+import importlib.resources
 import unittest
-
-from pkg_resources import resource_listdir
 
 import zope.component.eventtesting
 from zope.testing import cleanup
@@ -17,7 +16,9 @@ def cleanUpZope(test):
 
 def suiteFromPackage(name):
     layer_dir = 'base'
-    files = resource_listdir(__name__, f'{layer_dir}/{name}')
+    files = [
+        entry.name for entry in importlib.resources.files(
+            'grokcore.formlib.tests').joinpath(layer_dir, name).iterdir()]
     suite = unittest.TestSuite()
     for filename in files:
         if not filename.endswith('.py'):

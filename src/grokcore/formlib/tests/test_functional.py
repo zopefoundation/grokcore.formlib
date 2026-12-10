@@ -1,7 +1,6 @@
 import doctest
+import importlib.resources
 import unittest
-
-from pkg_resources import resource_listdir
 
 import zope.app.wsgi.testlayer
 import zope.testbrowser.wsgi
@@ -20,7 +19,9 @@ layer = Layer(grokcore.formlib)
 
 def suiteFromPackage(name):
     layer_dir = 'functional'
-    files = resource_listdir(__name__, f'{layer_dir}/{name}')
+    files = [
+        entry.name for entry in importlib.resources.files(
+            'grokcore.formlib.tests').joinpath(layer_dir, name).iterdir()]
     suite = unittest.TestSuite()
     for filename in files:
         if not filename.endswith('.py'):
